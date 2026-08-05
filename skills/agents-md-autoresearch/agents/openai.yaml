@@ -1,0 +1,4 @@
+interface:
+  display_name: "AGENTS.md Autoresearch"
+  short_description: "Thin AGENTS.md with repeatable Codex evals"
+  default_prompt: "Use $agents-md-autoresearch to thin this AGENTS.md safely and show me the eval report."
