@@ -1,67 +1,31 @@
 # Prompt Pruner
 
-A portable Codex skill and Python 3 wrapper that makes `AGENTS.md` shorter without trusting vibes alone.
+Your `AGENTS.md` is a tax on every task. Make it smaller without making it weaker.
 
-It generates balanced, terse, and caveman candidates; scores them with independent Codex evaluators; repairs the shortest safe candidate; and requires every final gate to pass before it can edit anything.
+[![Prompt Pruner reduced a real AGENTS.md from 819 to 369 words](assets/agents-md-before-after.jpg)](https://diffs.com/)
 
-## Install as a Codex skill
+Codex reads your instructions before it starts the work. As they accumulate, every task pays for repeated prose—and the rules that matter become harder to notice.
+
+Prompt Pruner searches for the shortest rewrite that preserves the original behavior. It generates several cuts, tests them against an extracted behavioral contract, repairs the best one, and refuses to write unless every regression gate passes.
+
+The example above is a real run on a global `AGENTS.md`: **819 → 369 words**, or **55% less context**, rendered with [`@pierre/diffs`](https://diffs.com/).
+
+## Use it
 
 Ask Codex:
 
 > Install the `agents-md-autoresearch` skill from `https://github.com/daniphant/prompt-pruner/tree/main/skills/agents-md-autoresearch`.
 
-Or clone the repository and copy `skills/agents-md-autoresearch` into `~/.agents/skills/`.
+Then ask:
 
-Requirements: Python 3.10+ and an installed, authenticated Codex CLI.
+> `$agents-md-autoresearch prune my AGENTS.md`
 
-## Run directly
-
-Dry-run the closest `AGENTS.md`:
-
-```bash
-python3 skills/agents-md-autoresearch/scripts/agents_md_autoresearch.py
-```
-
-Target a file and apply only after all gates pass:
+Or run it directly:
 
 ```bash
 python3 skills/agents-md-autoresearch/scripts/agents_md_autoresearch.py ./AGENTS.md --apply
 ```
 
-Useful controls:
+Runs are dry by default. `--apply` only writes a shorter candidate after all gates pass, creates a timestamped backup first, and replaces the target atomically. It uses your existing Codex CLI authentication; no Python packages or API-key setup required.
 
-```bash
-# One evaluator for a cheap smoke run
-python3 skills/agents-md-autoresearch/scripts/agents_md_autoresearch.py --quick
-
-# Add organization-specific must-pass behavior
-python3 skills/agents-md-autoresearch/scripts/agents_md_autoresearch.py \
-  --rubric ./agents-eval-rubric.md
-
-# Choose another model route
-python3 skills/agents-md-autoresearch/scripts/agents_md_autoresearch.py \
-  --model gpt-5.6-sol --reasoning high
-```
-
-The default route is `gpt-5.6-luna` with medium reasoning and a visible `gpt-5.6-terra` fallback. Runs are read-only and ephemeral inside Codex. Applying resolves symlinks, creates a timestamped sibling backup, then replaces the target atomically. If no shorter candidate clears every gate, the result is `NO_CHANGE`; `--apply` never makes the target longer.
-
-Each run writes a local JSON report containing the candidates and scores. Reports may contain private instructions; they are ignored by Git and are never published automatically.
-
-## How it works
-
-1. Extract a weighted behavioral contract from the current instructions.
-2. Generate three progressively smaller replacements.
-3. Evaluate all candidates independently and concurrently.
-4. Select or repair the shortest safe candidate.
-5. Run independent final regression gates, with up to two repair rounds by default.
-6. Refuse `--apply` if any gate or imported `@...md` policy check fails.
-
-No Python packages or API-key handling are required. The wrapper calls your local `codex exec` and uses its existing authentication.
-
-## Privacy
-
-The target `AGENTS.md` is submitted to the model configured through your Codex CLI. Do not run this against instructions containing material you would not send through that account.
-
-## License
-
-MIT
+Requires Python 3.10+ and an authenticated Codex CLI. [MIT licensed](LICENSE).
